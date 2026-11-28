@@ -20,11 +20,24 @@ jobs:
       - name: Setup NuGet
         uses: NuGet/setup-nuget@v2
 
-      - name: Restore NuGet packages
-        run: nuget restore CustomRPC.sln
+      - name: Restore (nuget + msbuild)
+        run: |
+          nuget restore CustomRPC.sln -NonInteractive
+          msbuild CustomRPC.sln /t:Restore /p:Configuration=Release /p:Platform="Any CPU" /v:minimal
 
       - name: Build Release
-        run: msbuild CustomRPC.sln /p:Configuration=Release /p:Platform="Any CPU" /m /v:minimal
+        run: |
+          msbuild CustomRPC\CustomRPC.csproj /p:Configuration=Release /p:Platform="Any CPU" /m /v:normal /nologo
+
+      - name: List output on failure or success
+        if: always()
+        shell: pwsh
+        run: |
+          Write-Host "=== bin tree ==="
+          Get-ChildItem -Path . -Recurse -Directory -Filter "bin" -ErrorAction SilentlyContinue | ForEach-Object {
+            Write-Host $_.FullName
+            Get-ChildItem $_.FullName -Recurse -ErrorAction SilentlyContinue | Select-Object -First 30 FullName
+          }
 
       - name: Find output
         id: find
@@ -36,8 +49,7 @@ jobs:
             echo "exe_path=$($exe.FullName)" >> $env:GITHUB_OUTPUT
             echo "exe_dir=$($exe.DirectoryName)" >> $env:GITHUB_OUTPUT
           } else {
-            Write-Host "CustomRP.exe not found, listing bin:"
-            Get-ChildItem -Path . -Recurse -Directory -Filter "bin" | ForEach-Object { Get-ChildItem $_.FullName -Recurse }
+            Write-Host "CustomRP.exe not found"
             exit 1
           }
 
