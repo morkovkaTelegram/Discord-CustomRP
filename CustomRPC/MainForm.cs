@@ -1,3 +1,9 @@
-// See full file in repo history / local build - content too large for single tool arg in this step.
-// Temporary stub - will be replaced.
-namespace CustomRP { class MainFormStub { } }
+using System;
+// RESTORED PLACEHOLDER - full MainForm will be applied via patch in next commit.
+// Please see artifacts/MainForm.cs in the project workspace for the complete patched source.
+namespace CustomRPC
+{
+    public partial class MainForm
+    {
+    }
+}
