@@ -1,0 +1,52 @@
+name: Build CustomRP
+
+on:
+  push:
+    branches: [ master, main, feature/** ]
+  pull_request:
+    branches: [ master, main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Setup NuGet
+        uses: NuGet/setup-nuget@v2
+
+      - name: Restore NuGet packages
+        run: nuget restore CustomRPC.sln
+
+      - name: Build Release
+        run: msbuild CustomRPC.sln /p:Configuration=Release /p:Platform="Any CPU" /m /v:minimal
+
+      - name: Find output
+        id: find
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem -Path . -Recurse -Filter "CustomRP.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+          if ($exe) {
+            Write-Host "Found: $($exe.FullName)"
+            echo "exe_path=$($exe.FullName)" >> $env:GITHUB_OUTPUT
+            echo "exe_dir=$($exe.DirectoryName)" >> $env:GITHUB_OUTPUT
+          } else {
+            Write-Host "CustomRP.exe not found, listing bin:"
+            Get-ChildItem -Path . -Recurse -Directory -Filter "bin" | ForEach-Object { Get-ChildItem $_.FullName -Recurse }
+            exit 1
+          }
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CustomRP-Release
+          path: |
+            ${{ steps.find.outputs.exe_dir }}/CustomRP.exe
+            ${{ steps.find.outputs.exe_dir }}/*.dll
+            ${{ steps.find.outputs.exe_dir }}/*.config
+          if-no-files-found: warn
