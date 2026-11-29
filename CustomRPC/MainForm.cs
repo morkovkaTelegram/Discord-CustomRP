@@ -172,6 +172,26 @@ namespace CustomRPC
         NumericUpDown numericDetailsInterval;
         ComboBox comboBoxDetailsUnit;
         System.Windows.Forms.Label labelDetailsInterval;
+        ComboBox comboBoxRotateMode;
+        CheckBox checkBoxRotateDetails;
+        CheckBox checkBoxRotateState;
+        CheckBox checkBoxRotateButtons;
+        System.Windows.Forms.Label labelRotateMode;
+        System.Windows.Forms.Label labelRotateTargets;
+
+        // Preset folder cycle
+        GroupBox groupBoxPresetCycle;
+        CheckBox checkBoxPresetCycle;
+        TextBox textBoxPresetFolder;
+        Button buttonBrowsePresetFolder;
+        NumericUpDown numericPresetInterval;
+        ComboBox comboBoxPresetUnit;
+        System.Windows.Forms.Label labelPresetEvery;
+        System.Windows.Forms.Timer presetCycleTimer = new System.Windows.Forms.Timer();
+        int sequentialIndex = 0;
+        List<string> shuffleBag = new List<string>();
+        int presetCycleIndex = 0;
+        string[] presetCycleFiles = new string[0];
 
         /// <summary>
         /// Settings of the application. Self-explanatory.
@@ -439,9 +459,17 @@ namespace CustomRPC
             openTheManualToolStripMenuItem.ShortcutKeys = Keys.F1;
 
             loading = false;
+
+            // Enable scrolling for tall UI
+            this.AutoScroll = true;
+            this.AutoScrollMinSize = new Size(0, 900);
+
             InitDetailsRotateUI();
+            InitPresetCycleUI();
             detailsRotateTimer.Tick += DetailsRotateTimer_Tick;
+            presetCycleTimer.Tick += PresetCycleTimer_Tick;
             ApplyDetailsRotateSettings();
+            ApplyPresetCycleSettings();
 
 
             // Starts minimized to tray by default, unless you just changed language
@@ -458,7 +486,7 @@ namespace CustomRPC
             if (settings.firstStart)
             {
                 // Asking if the user wants the manual
-                var messageBox = MessageBox.Show(this, Strings.firstTimeRunText, Strings.firstTimeRun, MessageBoxButtons.YesNo, MessageBoxIcon.Information, MessageBoxDefaultButton.Button1);
+                var messageBox = SilentMessageBox(this, Strings.firstTimeRunText, Strings.firstTimeRun, MessageBoxButtons.YesNo, MessageBoxIcon.Information, MessageBoxDefaultButton.Button1);
 
                 if (messageBox == DialogResult.Yes)
                     // Opens the setup manual
@@ -618,7 +646,7 @@ namespace CustomRPC
             {
                 // If there's no internet or Github is down, do nothing, unless it's a user requested update check
                 if (manual)
-                    MessageBox.Show(this, e.Message, Strings.error, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    SilentMessageBox(this, e.Message, Strings.error, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
@@ -681,7 +709,7 @@ namespace CustomRPC
                     downloadUpdateToolStripMenuItem.Visible = false; // If user doesn't want update notifications, let's not bother them
             }
             else if (manual) // If there's no update available and it was a user initiated update check, notify them about it
-                MessageBox.Show(this, Strings.noUpdatesFound, Strings.information, MessageBoxButtons.OK, MessageBoxIcon.Information, MessageBoxDefaultButton.Button1);
+                SilentMessageBox(this, Strings.noUpdatesFound, Strings.information, MessageBoxButtons.OK, MessageBoxIcon.Information, MessageBoxDefaultButton.Button1);
         }
 
         /// <summary>
@@ -726,7 +754,7 @@ namespace CustomRPC
                     {
                     }
 
-                    var result = MessageBox.Show(this, Strings.errorUpdateFailed, Strings.error, MessageBoxButtons.YesNoCancel, MessageBoxIcon.Error, MessageBoxDefaultButton.Button1);
+                    var result = SilentMessageBox(this, Strings.errorUpdateFailed, Strings.error, MessageBoxButtons.YesNoCancel, MessageBoxIcon.Error, MessageBoxDefaultButton.Button1);
 
                     if (result == DialogResult.Yes)
                         continue;
@@ -813,7 +841,7 @@ namespace CustomRPC
                 textBoxID.BackColor = CurrentColors.BgTextFieldsError;
                 toolStripStatusLabelStatus.Text = Strings.statusError;
                 if (args.Code != DiscordRPC.Message.ErrorCode.UnknownError)
-                    MessageBox.Show(this, args.Message, Strings.error, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    SilentMessageBox(this, args.Message, Strings.error, MessageBoxButtons.OK, MessageBoxIcon.Error);
             }));
 
             if (ConnectionManager.HasChanged()) // Ignore repeated calls caused by auto reconnect
@@ -963,7 +991,7 @@ namespace CustomRPC
             }
             catch (Exception e)
             {
-                MessageBox.Show(e.Message, Strings.error, MessageBoxButtons.OK, MessageBoxIcon.Error, MessageBoxDefaultButton.Button1);
+                SilentMessageBox(null, e.Message, Strings.error, MessageBoxButtons.OK, MessageBoxIcon.Error, MessageBoxDefaultButton.Button1);
 
                 return false;
             }
@@ -1016,9 +1044,9 @@ namespace CustomRPC
             catch (Exception e)
             {
                 if (e is ArgumentException)
-                    MessageBox.Show(Strings.errorInvalidImageURL + " (" + res.GetString("label" + e.Message + ".Text") + ")", Strings.error, MessageBoxButtons.OK, MessageBoxIcon.Error, MessageBoxDefaultButton.Button1);
+                    SilentMessageBox(null, Strings.errorInvalidImageURL + " (" + res.GetString("label" + e.Message + ".Text") + ")", Strings.error, MessageBoxButtons.OK, MessageBoxIcon.Error, MessageBoxDefaultButton.Button1);
                 else
-                    MessageBox.Show(e.Message, Strings.error, MessageBoxButtons.OK, MessageBoxIcon.Error, MessageBoxDefaultButton.Button1);
+                    SilentMessageBox(null, e.Message, Strings.error, MessageBoxButtons.OK, MessageBoxIcon.Error, MessageBoxDefaultButton.Button1);
 
                 return false;
             }
@@ -1053,7 +1081,7 @@ namespace CustomRPC
             }
             catch
             {
-                MessageBox.Show(Strings.errorInvalidURL, Strings.error, MessageBoxButtons.OK, MessageBoxIcon.Error, MessageBoxDefaultButton.Button1);
+                SilentMessageBox(null, Strings.errorInvalidURL, Strings.error, MessageBoxButtons.OK, MessageBoxIcon.Error, MessageBoxDefaultButton.Button1);
                 return false;
             }
 
@@ -1102,7 +1130,7 @@ namespace CustomRPC
             }
             catch (Exception e)
             {
-                MessageBox.Show(e.Message, Strings.error, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                SilentMessageBox(null, e.Message, Strings.error, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return false;
             }
 
@@ -1138,7 +1166,7 @@ namespace CustomRPC
                 // I *think* this would only happen if an antivirus would intervene saving/deleting a file in a user folder,
                 // therefore I'm just allowing the user to quickly try changing the option again
                 runOnStartupToolStripMenuItem.Checked = !settings.runOnStartup;
-                MessageBox.Show($"{Strings.errorStartupShortcut} {e.Message}", Strings.error, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                SilentMessageBox(null, $"{Strings.errorStartupShortcut} {e.Message}", Strings.error, MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -1233,7 +1261,7 @@ namespace CustomRPC
         /// <param name="e"></param>
         private void NewPreset(object sender, EventArgs e)
         {
-            if (MessageBox.Show(this, Strings.newPresetConfirmation, Application.ProductName, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.No)
+            if (SilentMessageBox(this, Strings.newPresetConfirmation, Application.ProductName, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.No)
                 return;
 
             if (ConnectionManager.State != ConnectionState.Disconnected)
@@ -1318,7 +1346,7 @@ namespace CustomRPC
             }
             catch
             {
-                MessageBox.Show(Strings.errorInvalidPresetFile, Strings.error, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                SilentMessageBox(null, Strings.errorInvalidPresetFile, Strings.error, MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally
             {
@@ -1345,7 +1373,7 @@ namespace CustomRPC
             }
             catch
             {
-                MessageBox.Show(Strings.errorInvalidPresetFile, Strings.error, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                SilentMessageBox(null, Strings.errorInvalidPresetFile, Strings.error, MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -1361,7 +1389,7 @@ namespace CustomRPC
             }
             catch
             {
-                MessageBox.Show(Strings.errorInvalidPresetFile, Strings.error, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                SilentMessageBox(null, Strings.errorInvalidPresetFile, Strings.error, MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -1420,7 +1448,7 @@ namespace CustomRPC
                 }
                 catch (Exception ex)
                 {
-                    if (MessageBox.Show(ex.Message, Strings.error, MessageBoxButtons.RetryCancel, MessageBoxIcon.Error) == DialogResult.Cancel)
+                    if (SilentMessageBox(null, ex.Message, Strings.error, MessageBoxButtons.RetryCancel, MessageBoxIcon.Error) == DialogResult.Cancel)
                         return;
                 }
             }
@@ -1433,7 +1461,7 @@ namespace CustomRPC
         {
             if (settings.id == "")
             {
-                MessageBox.Show(Strings.errorNoID, Strings.error, MessageBoxButtons.OK, MessageBoxIcon.Error, MessageBoxDefaultButton.Button1);
+                SilentMessageBox(null, Strings.errorNoID, Strings.error, MessageBoxButtons.OK, MessageBoxIcon.Error, MessageBoxDefaultButton.Button1);
                 return;
             }
 
@@ -1813,7 +1841,7 @@ namespace CustomRPC
 
                     if (!res.IsSuccessStatusCode)
                     {
-                        MessageBox.Show(this, Strings.errorFetchingAssets + $"\n{(int)res.StatusCode} {res.ReasonPhrase}", Strings.error, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        SilentMessageBox(this, Strings.errorFetchingAssets + $"\n{(int)res.StatusCode} {res.ReasonPhrase}", Strings.error, MessageBoxButtons.OK, MessageBoxIcon.Error);
                         return;
                     }
 
@@ -1828,7 +1856,7 @@ namespace CustomRPC
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show(this, (Strings.errorFetchingAssets + $"\n{ex.Message}").Trim(), Strings.error, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    SilentMessageBox(this, (Strings.errorFetchingAssets + $"\n{ex.Message}").Trim(), Strings.error, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
                 finally
                 {
@@ -1923,6 +1951,7 @@ namespace CustomRPC
             restartTimer.Stop();
             localTimeTimer.Stop();
             detailsRotateTimer.Stop();
+            presetCycleTimer.Stop();
 
             client.Dispose();
 
@@ -1938,6 +1967,7 @@ namespace CustomRPC
             restartTimer.Stop();
             localTimeTimer.Stop();
             detailsRotateTimer.Stop();
+            presetCycleTimer.Stop();
             client.Dispose();
             textBoxID.BackColor = CurrentColors.BgTextFields;
 
@@ -1964,24 +1994,49 @@ namespace CustomRPC
                 Reconnect();
         }
 
+
+        /// <summary>
+        /// Silent MessageBox (no system sound) — idea from Discord-Multi-CustomRP.
+        /// </summary>
+        private static DialogResult SilentMessageBox(IWin32Window owner, string text, string caption,
+            MessageBoxButtons buttons = MessageBoxButtons.OK, MessageBoxIcon icon = MessageBoxIcon.None,
+            MessageBoxDefaultButton defaultButton = MessageBoxDefaultButton.Button1)
+        {
+            // ServiceNotification avoids the default app beep on many systems;
+            // combined with DefaultDesktopOnly it is the closest WinForms can get without P/Invoke.
+            var options = MessageBoxOptions.ServiceNotification;
+            try
+            {
+                if (owner != null)
+                    return MessageBox.Show(owner, text, caption, buttons, icon, defaultButton, options);
+                return MessageBox.Show(text, caption, buttons, icon, defaultButton, options);
+            }
+            catch
+            {
+                if (owner != null)
+                    return MessageBox.Show(owner, text, caption, buttons, icon, defaultButton);
+                return MessageBox.Show(text, caption, buttons, icon, defaultButton);
+            }
+        }
+
         private void InitDetailsRotateUI()
         {
             groupBoxDetailsRotate = new GroupBox();
-            groupBoxDetailsRotate.Text = "Details rotation";
+            groupBoxDetailsRotate.Text = "Field rotation (Details / State / Buttons)";
             groupBoxDetailsRotate.ForeColor = Color.White;
             groupBoxDetailsRotate.Location = new Point(12, 520);
-            groupBoxDetailsRotate.Size = new Size(460, 160);
-            groupBoxDetailsRotate.Anchor = AnchorStyles.Left | AnchorStyles.Bottom;
+            groupBoxDetailsRotate.Size = new Size(520, 220);
+            groupBoxDetailsRotate.Anchor = AnchorStyles.Left | AnchorStyles.Top;
 
             listBoxDetails = new ListBox();
             listBoxDetails.Location = new Point(10, 20);
-            listBoxDetails.Size = new Size(280, 90);
+            listBoxDetails.Size = new Size(280, 100);
             listBoxDetails.BackColor = Color.FromArgb(65, 68, 75);
             listBoxDetails.ForeColor = Color.White;
             listBoxDetails.BorderStyle = BorderStyle.FixedSingle;
 
             textBoxNewDetail = new TextBox();
-            textBoxNewDetail.Location = new Point(10, 115);
+            textBoxNewDetail.Location = new Point(10, 128);
             textBoxNewDetail.Size = new Size(180, 22);
             textBoxNewDetail.BackColor = Color.FromArgb(65, 68, 75);
             textBoxNewDetail.ForeColor = Color.White;
@@ -1989,7 +2044,7 @@ namespace CustomRPC
 
             buttonAddDetail = new Button();
             buttonAddDetail.Text = "+";
-            buttonAddDetail.Location = new Point(195, 113);
+            buttonAddDetail.Location = new Point(195, 126);
             buttonAddDetail.Size = new Size(40, 26);
             buttonAddDetail.FlatStyle = FlatStyle.Flat;
             buttonAddDetail.ForeColor = Color.White;
@@ -1997,27 +2052,43 @@ namespace CustomRPC
 
             buttonRemoveDetail = new Button();
             buttonRemoveDetail.Text = "Del";
-            buttonRemoveDetail.Location = new Point(240, 113);
+            buttonRemoveDetail.Location = new Point(240, 126);
             buttonRemoveDetail.Size = new Size(50, 26);
             buttonRemoveDetail.FlatStyle = FlatStyle.Flat;
             buttonRemoveDetail.ForeColor = Color.White;
             buttonRemoveDetail.Click += ButtonRemoveDetail_Click;
 
             checkBoxDetailsRotate = new CheckBox();
-            checkBoxDetailsRotate.Text = "Enable rotation";
-            checkBoxDetailsRotate.Location = new Point(300, 20);
-            checkBoxDetailsRotate.Size = new Size(150, 22);
+            checkBoxDetailsRotate.Text = "Enable field rotation";
+            checkBoxDetailsRotate.Location = new Point(300, 18);
+            checkBoxDetailsRotate.Size = new Size(200, 22);
             checkBoxDetailsRotate.ForeColor = Color.White;
             checkBoxDetailsRotate.CheckedChanged += CheckBoxDetailsRotate_CheckedChanged;
 
+            labelRotateMode = new System.Windows.Forms.Label();
+            labelRotateMode.Text = "Mode:";
+            labelRotateMode.Location = new Point(300, 48);
+            labelRotateMode.Size = new Size(45, 20);
+            labelRotateMode.ForeColor = Color.White;
+
+            comboBoxRotateMode = new ComboBox();
+            comboBoxRotateMode.DropDownStyle = ComboBoxStyle.DropDownList;
+            comboBoxRotateMode.Location = new Point(350, 46);
+            comboBoxRotateMode.Size = new Size(150, 22);
+            comboBoxRotateMode.Items.AddRange(new object[] { "Random", "Sequential", "Shuffle (no repeat)" });
+            comboBoxRotateMode.SelectedIndex = 0;
+            comboBoxRotateMode.BackColor = Color.FromArgb(65, 68, 75);
+            comboBoxRotateMode.ForeColor = Color.White;
+            comboBoxRotateMode.SelectedIndexChanged += DetailsInterval_Changed;
+
             labelDetailsInterval = new System.Windows.Forms.Label();
             labelDetailsInterval.Text = "Every:";
-            labelDetailsInterval.Location = new Point(300, 50);
-            labelDetailsInterval.Size = new Size(50, 20);
+            labelDetailsInterval.Location = new Point(300, 78);
+            labelDetailsInterval.Size = new Size(45, 20);
             labelDetailsInterval.ForeColor = Color.White;
 
             numericDetailsInterval = new NumericUpDown();
-            numericDetailsInterval.Location = new Point(350, 48);
+            numericDetailsInterval.Location = new Point(350, 76);
             numericDetailsInterval.Size = new Size(60, 22);
             numericDetailsInterval.Minimum = 1;
             numericDetailsInterval.Maximum = 9999;
@@ -2028,26 +2099,135 @@ namespace CustomRPC
 
             comboBoxDetailsUnit = new ComboBox();
             comboBoxDetailsUnit.DropDownStyle = ComboBoxStyle.DropDownList;
-            comboBoxDetailsUnit.Location = new Point(300, 78);
-            comboBoxDetailsUnit.Size = new Size(100, 22);
+            comboBoxDetailsUnit.Location = new Point(415, 76);
+            comboBoxDetailsUnit.Size = new Size(90, 22);
             comboBoxDetailsUnit.Items.AddRange(new object[] { "seconds", "minutes", "hours" });
             comboBoxDetailsUnit.SelectedIndex = 1;
             comboBoxDetailsUnit.BackColor = Color.FromArgb(65, 68, 75);
             comboBoxDetailsUnit.ForeColor = Color.White;
             comboBoxDetailsUnit.SelectedIndexChanged += DetailsInterval_Changed;
 
+            labelRotateTargets = new System.Windows.Forms.Label();
+            labelRotateTargets.Text = "Rotate:";
+            labelRotateTargets.Location = new Point(300, 110);
+            labelRotateTargets.Size = new Size(50, 20);
+            labelRotateTargets.ForeColor = Color.White;
+
+            checkBoxRotateDetails = new CheckBox();
+            checkBoxRotateDetails.Text = "Details";
+            checkBoxRotateDetails.Location = new Point(350, 108);
+            checkBoxRotateDetails.Size = new Size(70, 22);
+            checkBoxRotateDetails.ForeColor = Color.White;
+            checkBoxRotateDetails.Checked = true;
+            checkBoxRotateDetails.CheckedChanged += DetailsInterval_Changed;
+
+            checkBoxRotateState = new CheckBox();
+            checkBoxRotateState.Text = "State";
+            checkBoxRotateState.Location = new Point(420, 108);
+            checkBoxRotateState.Size = new Size(60, 22);
+            checkBoxRotateState.ForeColor = Color.White;
+            checkBoxRotateState.CheckedChanged += DetailsInterval_Changed;
+
+            checkBoxRotateButtons = new CheckBox();
+            checkBoxRotateButtons.Text = "Buttons (text)";
+            checkBoxRotateButtons.Location = new Point(300, 136);
+            checkBoxRotateButtons.Size = new Size(120, 22);
+            checkBoxRotateButtons.ForeColor = Color.White;
+            checkBoxRotateButtons.CheckedChanged += DetailsInterval_Changed;
+
+            var hint = new System.Windows.Forms.Label();
+            hint.Text = "List items cycle into checked fields. Scroll the window if needed.";
+            hint.Location = new Point(10, 160);
+            hint.Size = new Size(490, 40);
+            hint.ForeColor = Color.LightGray;
+
             groupBoxDetailsRotate.Controls.Add(listBoxDetails);
             groupBoxDetailsRotate.Controls.Add(textBoxNewDetail);
             groupBoxDetailsRotate.Controls.Add(buttonAddDetail);
             groupBoxDetailsRotate.Controls.Add(buttonRemoveDetail);
             groupBoxDetailsRotate.Controls.Add(checkBoxDetailsRotate);
+            groupBoxDetailsRotate.Controls.Add(labelRotateMode);
+            groupBoxDetailsRotate.Controls.Add(comboBoxRotateMode);
             groupBoxDetailsRotate.Controls.Add(labelDetailsInterval);
             groupBoxDetailsRotate.Controls.Add(numericDetailsInterval);
             groupBoxDetailsRotate.Controls.Add(comboBoxDetailsUnit);
+            groupBoxDetailsRotate.Controls.Add(labelRotateTargets);
+            groupBoxDetailsRotate.Controls.Add(checkBoxRotateDetails);
+            groupBoxDetailsRotate.Controls.Add(checkBoxRotateState);
+            groupBoxDetailsRotate.Controls.Add(checkBoxRotateButtons);
+            groupBoxDetailsRotate.Controls.Add(hint);
 
             this.Controls.Add(groupBoxDetailsRotate);
-            if (this.ClientSize.Height < 700)
-                this.ClientSize = new Size(this.ClientSize.Width, Math.Max(this.ClientSize.Height, 700));
+            if (this.ClientSize.Height < 920)
+                this.ClientSize = new Size(Math.Max(this.ClientSize.Width, 560), 920);
+        }
+
+        private void InitPresetCycleUI()
+        {
+            groupBoxPresetCycle = new GroupBox();
+            groupBoxPresetCycle.Text = "Preset folder cycle (.crp)";
+            groupBoxPresetCycle.ForeColor = Color.White;
+            groupBoxPresetCycle.Location = new Point(12, 750);
+            groupBoxPresetCycle.Size = new Size(520, 120);
+            groupBoxPresetCycle.Anchor = AnchorStyles.Left | AnchorStyles.Top;
+
+            checkBoxPresetCycle = new CheckBox();
+            checkBoxPresetCycle.Text = "Enable preset folder cycle";
+            checkBoxPresetCycle.Location = new Point(10, 22);
+            checkBoxPresetCycle.Size = new Size(220, 22);
+            checkBoxPresetCycle.ForeColor = Color.White;
+            checkBoxPresetCycle.CheckedChanged += PresetCycleSettings_Changed;
+
+            textBoxPresetFolder = new TextBox();
+            textBoxPresetFolder.Location = new Point(10, 50);
+            textBoxPresetFolder.Size = new Size(380, 22);
+            textBoxPresetFolder.BackColor = Color.FromArgb(65, 68, 75);
+            textBoxPresetFolder.ForeColor = Color.White;
+            textBoxPresetFolder.BorderStyle = BorderStyle.FixedSingle;
+            textBoxPresetFolder.TextChanged += PresetCycleSettings_Changed;
+
+            buttonBrowsePresetFolder = new Button();
+            buttonBrowsePresetFolder.Text = "Browse…";
+            buttonBrowsePresetFolder.Location = new Point(400, 48);
+            buttonBrowsePresetFolder.Size = new Size(100, 26);
+            buttonBrowsePresetFolder.FlatStyle = FlatStyle.Flat;
+            buttonBrowsePresetFolder.ForeColor = Color.White;
+            buttonBrowsePresetFolder.Click += ButtonBrowsePresetFolder_Click;
+
+            labelPresetEvery = new System.Windows.Forms.Label();
+            labelPresetEvery.Text = "Every:";
+            labelPresetEvery.Location = new Point(10, 84);
+            labelPresetEvery.Size = new Size(45, 20);
+            labelPresetEvery.ForeColor = Color.White;
+
+            numericPresetInterval = new NumericUpDown();
+            numericPresetInterval.Location = new Point(60, 82);
+            numericPresetInterval.Size = new Size(60, 22);
+            numericPresetInterval.Minimum = 1;
+            numericPresetInterval.Maximum = 9999;
+            numericPresetInterval.Value = 10;
+            numericPresetInterval.BackColor = Color.FromArgb(65, 68, 75);
+            numericPresetInterval.ForeColor = Color.White;
+            numericPresetInterval.ValueChanged += PresetCycleSettings_Changed;
+
+            comboBoxPresetUnit = new ComboBox();
+            comboBoxPresetUnit.DropDownStyle = ComboBoxStyle.DropDownList;
+            comboBoxPresetUnit.Location = new Point(125, 82);
+            comboBoxPresetUnit.Size = new Size(90, 22);
+            comboBoxPresetUnit.Items.AddRange(new object[] { "seconds", "minutes", "hours" });
+            comboBoxPresetUnit.SelectedIndex = 1;
+            comboBoxPresetUnit.BackColor = Color.FromArgb(65, 68, 75);
+            comboBoxPresetUnit.ForeColor = Color.White;
+            comboBoxPresetUnit.SelectedIndexChanged += PresetCycleSettings_Changed;
+
+            groupBoxPresetCycle.Controls.Add(checkBoxPresetCycle);
+            groupBoxPresetCycle.Controls.Add(textBoxPresetFolder);
+            groupBoxPresetCycle.Controls.Add(buttonBrowsePresetFolder);
+            groupBoxPresetCycle.Controls.Add(labelPresetEvery);
+            groupBoxPresetCycle.Controls.Add(numericPresetInterval);
+            groupBoxPresetCycle.Controls.Add(comboBoxPresetUnit);
+
+            this.Controls.Add(groupBoxPresetCycle);
         }
 
         private void ApplyDetailsRotateSettings()
@@ -2060,7 +2240,24 @@ namespace CustomRPC
             checkBoxDetailsRotate.Checked = settings.detailsRotateEnabled;
             numericDetailsInterval.Value = Math.Max(1, Math.Min(9999, settings.detailsRotateInterval));
             comboBoxDetailsUnit.SelectedIndex = Math.Max(0, Math.Min(2, settings.detailsRotateUnit));
+            comboBoxRotateMode.SelectedIndex = Math.Max(0, Math.Min(2, settings.rotateMode));
+            checkBoxRotateDetails.Checked = settings.rotateDetails;
+            checkBoxRotateState.Checked = settings.rotateState;
+            checkBoxRotateButtons.Checked = settings.rotateButtons;
+
+            sequentialIndex = 0;
+            shuffleBag.Clear();
             RestartDetailsRotateTimer();
+        }
+
+        private void ApplyPresetCycleSettings()
+        {
+            checkBoxPresetCycle.Checked = settings.presetCycleEnabled;
+            textBoxPresetFolder.Text = settings.presetCycleFolder ?? "";
+            numericPresetInterval.Value = Math.Max(1, Math.Min(9999, settings.presetCycleInterval));
+            comboBoxPresetUnit.SelectedIndex = Math.Max(0, Math.Min(2, settings.presetCycleUnit));
+            RefreshPresetCycleFiles();
+            RestartPresetCycleTimer();
         }
 
         private void SaveDetailsListToSettings()
@@ -2072,7 +2269,30 @@ namespace CustomRPC
             settings.detailsRotateEnabled = checkBoxDetailsRotate.Checked;
             settings.detailsRotateInterval = (int)numericDetailsInterval.Value;
             settings.detailsRotateUnit = comboBoxDetailsUnit.SelectedIndex;
+            settings.rotateMode = comboBoxRotateMode.SelectedIndex;
+            settings.rotateDetails = checkBoxRotateDetails.Checked;
+            settings.rotateState = checkBoxRotateState.Checked;
+            settings.rotateButtons = checkBoxRotateButtons.Checked;
             Utils.SaveSettings();
+        }
+
+        private void SavePresetCycleToSettings()
+        {
+            settings.presetCycleEnabled = checkBoxPresetCycle.Checked;
+            settings.presetCycleFolder = textBoxPresetFolder.Text ?? "";
+            settings.presetCycleInterval = (int)numericPresetInterval.Value;
+            settings.presetCycleUnit = comboBoxPresetUnit.SelectedIndex;
+            Utils.SaveSettings();
+        }
+
+        private int IntervalToMs(int val, int unitIndex)
+        {
+            int ms = val * 1000;
+            if (unitIndex == 1) ms *= 60;
+            else if (unitIndex == 2) ms *= 3600;
+            if (ms < 1000) ms = 1000;
+            if (ms > int.MaxValue / 2) ms = int.MaxValue / 2;
+            return ms;
         }
 
         private void RestartDetailsRotateTimer()
@@ -2080,34 +2300,138 @@ namespace CustomRPC
             detailsRotateTimer.Stop();
             if (!checkBoxDetailsRotate.Checked || listBoxDetails.Items.Count == 0)
                 return;
-            int unit = comboBoxDetailsUnit.SelectedIndex;
-            int val = (int)numericDetailsInterval.Value;
-            int ms = val * 1000;
-            if (unit == 1) ms *= 60;
-            else if (unit == 2) ms *= 3600;
-            if (ms < 1000) ms = 1000;
-            if (ms > int.MaxValue / 2) ms = int.MaxValue / 2;
-            detailsRotateTimer.Interval = ms;
+            if (!checkBoxRotateDetails.Checked && !checkBoxRotateState.Checked && !checkBoxRotateButtons.Checked)
+                return;
+            detailsRotateTimer.Interval = IntervalToMs((int)numericDetailsInterval.Value, comboBoxDetailsUnit.SelectedIndex);
             detailsRotateTimer.Start();
+        }
+
+        private void RestartPresetCycleTimer()
+        {
+            presetCycleTimer.Stop();
+            if (!checkBoxPresetCycle.Checked || presetCycleFiles == null || presetCycleFiles.Length == 0)
+                return;
+            presetCycleTimer.Interval = IntervalToMs((int)numericPresetInterval.Value, comboBoxPresetUnit.SelectedIndex);
+            presetCycleTimer.Start();
+        }
+
+        private void RefreshPresetCycleFiles()
+        {
+            presetCycleFiles = new string[0];
+            var folder = (textBoxPresetFolder.Text ?? "").Trim();
+            if (string.IsNullOrEmpty(folder) || !Directory.Exists(folder))
+                return;
+            presetCycleFiles = Directory.GetFiles(folder, "*.crp")
+                .Concat(Directory.GetFiles(folder, "*.CRP"))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(f => f, StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+            if (presetCycleIndex >= presetCycleFiles.Length)
+                presetCycleIndex = 0;
+        }
+
+        private string PickNextListItem()
+        {
+            int count = listBoxDetails.Items.Count;
+            if (count == 0) return null;
+            int mode = comboBoxRotateMode.SelectedIndex;
+            if (mode == 1) // Sequential
+            {
+                if (sequentialIndex >= count) sequentialIndex = 0;
+                var s = listBoxDetails.Items[sequentialIndex].ToString();
+                sequentialIndex = (sequentialIndex + 1) % count;
+                return s;
+            }
+            if (mode == 2) // Shuffle bag
+            {
+                if (shuffleBag.Count == 0)
+                {
+                    for (int i = 0; i < count; i++)
+                        shuffleBag.Add(listBoxDetails.Items[i].ToString());
+                    var rng = new Random();
+                    for (int i = shuffleBag.Count - 1; i > 0; i--)
+                    {
+                        int j = rng.Next(i + 1);
+                        var tmp = shuffleBag[i];
+                        shuffleBag[i] = shuffleBag[j];
+                        shuffleBag[j] = tmp;
+                    }
+                }
+                var picked = shuffleBag[0];
+                shuffleBag.RemoveAt(0);
+                return picked;
+            }
+            // Random
+            return listBoxDetails.Items[new Random().Next(count)].ToString();
         }
 
         private void DetailsRotateTimer_Tick(object sender, EventArgs e)
         {
             if (listBoxDetails.Items.Count == 0 || client == null || client.IsDisposed)
                 return;
-            var rnd = new Random();
-            int idx = rnd.Next(listBoxDetails.Items.Count);
-            string chosen = listBoxDetails.Items[idx].ToString();
+            string chosen = PickNextListItem();
+            if (chosen == null) return;
+
             Action apply = () =>
             {
-                textBoxDetails.Text = chosen;
-                settings.details = chosen;
+                if (checkBoxRotateDetails.Checked)
+                {
+                    textBoxDetails.Text = chosen;
+                    settings.details = chosen;
+                }
+                if (checkBoxRotateState.Checked)
+                {
+                    textBoxState.Text = chosen;
+                    settings.state = chosen;
+                }
+                if (checkBoxRotateButtons.Checked)
+                {
+                    // Alternate between button1 and button2 text when rotating buttons
+                    if (string.IsNullOrEmpty(settings.button1Text) || sequentialIndex % 2 == 0)
+                    {
+                        textBoxButton1Text.Text = chosen;
+                        settings.button1Text = chosen;
+                    }
+                    else
+                    {
+                        textBoxButton2Text.Text = chosen;
+                        settings.button2Text = chosen;
+                    }
+                }
                 SetPresence();
             };
+
             if (textBoxDetails.InvokeRequired)
                 textBoxDetails.Invoke(apply);
             else
                 apply();
+        }
+
+        private void PresetCycleTimer_Tick(object sender, EventArgs e)
+        {
+            RefreshPresetCycleFiles();
+            if (presetCycleFiles == null || presetCycleFiles.Length == 0)
+                return;
+            if (presetCycleIndex >= presetCycleFiles.Length)
+                presetCycleIndex = 0;
+            string path = presetCycleFiles[presetCycleIndex];
+            presetCycleIndex = (presetCycleIndex + 1) % presetCycleFiles.Length;
+
+            Action apply = () =>
+            {
+                try
+                {
+                    LoadPreset(path);
+                    Utils.SaveSettings();
+                    if (client != null && !client.IsDisposed)
+                        SetPresence();
+                }
+                catch (Exception ex)
+                {
+                    SilentMessageBox(this, "Preset cycle failed: " + ex.Message, "Preset cycle", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+            };
+            if (InvokeRequired) Invoke(apply); else apply();
         }
 
         private void ButtonAddDetail_Click(object sender, EventArgs e)
@@ -2117,6 +2441,8 @@ namespace CustomRPC
             if (!listBoxDetails.Items.Contains(t))
                 listBoxDetails.Items.Add(t);
             textBoxNewDetail.Clear();
+            sequentialIndex = 0;
+            shuffleBag.Clear();
             SaveDetailsListToSettings();
             RestartDetailsRotateTimer();
         }
@@ -2126,6 +2452,8 @@ namespace CustomRPC
             if (listBoxDetails.SelectedIndex >= 0)
             {
                 listBoxDetails.Items.RemoveAt(listBoxDetails.SelectedIndex);
+                sequentialIndex = 0;
+                shuffleBag.Clear();
                 SaveDetailsListToSettings();
                 RestartDetailsRotateTimer();
             }
@@ -2139,9 +2467,40 @@ namespace CustomRPC
 
         private void DetailsInterval_Changed(object sender, EventArgs e)
         {
+            if (loading) return;
+            sequentialIndex = 0;
+            shuffleBag.Clear();
             SaveDetailsListToSettings();
             RestartDetailsRotateTimer();
         }
+
+        private void PresetCycleSettings_Changed(object sender, EventArgs e)
+        {
+            if (loading) return;
+            SavePresetCycleToSettings();
+            RefreshPresetCycleFiles();
+            RestartPresetCycleTimer();
+        }
+
+        private void ButtonBrowsePresetFolder_Click(object sender, EventArgs e)
+        {
+            using (var dlg = new FolderBrowserDialog())
+            {
+                dlg.Description = "Folder with .crp presets";
+                if (!string.IsNullOrEmpty(textBoxPresetFolder.Text) && Directory.Exists(textBoxPresetFolder.Text))
+                    dlg.SelectedPath = textBoxPresetFolder.Text;
+                if (dlg.ShowDialog(this) == DialogResult.OK)
+                {
+                    textBoxPresetFolder.Text = dlg.SelectedPath;
+                    presetCycleIndex = 0;
+                    SavePresetCycleToSettings();
+                    RefreshPresetCycleFiles();
+                    RestartPresetCycleTimer();
+                }
+            }
+        }
+
+
 
     }
 }
