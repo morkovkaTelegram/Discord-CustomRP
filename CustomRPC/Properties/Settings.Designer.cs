@@ -23,7 +23,6 @@ namespace CustomRPC.Properties {
             get { return ((string)(this["id"])); }
             set { this["id"] = value; }
         }
-        
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("0")]
@@ -31,7 +30,6 @@ namespace CustomRPC.Properties {
             get { return ((int)(this["type"])); }
             set { this["type"] = value; }
         }
-        
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("0")]
@@ -39,7 +37,6 @@ namespace CustomRPC.Properties {
             get { return ((int)(this["display"])); }
             set { this["display"] = value; }
         }
-        
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("")]
@@ -47,7 +44,6 @@ namespace CustomRPC.Properties {
             get { return ((string)(this["name"])); }
             set { this["name"] = value; }
         }
-        
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("")]
@@ -55,7 +51,6 @@ namespace CustomRPC.Properties {
             get { return ((string)(this["details"])); }
             set { this["details"] = value; }
         }
-        
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("")]
@@ -63,7 +58,6 @@ namespace CustomRPC.Properties {
             get { return ((string)(this["detailsURL"])); }
             set { this["detailsURL"] = value; }
         }
-        
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("")]
@@ -71,7 +65,6 @@ namespace CustomRPC.Properties {
             get { return ((string)(this["state"])); }
             set { this["state"] = value; }
         }
-        
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("")]
@@ -79,7 +72,6 @@ namespace CustomRPC.Properties {
             get { return ((string)(this["stateURL"])); }
             set { this["stateURL"] = value; }
         }
-        
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("0")]
@@ -87,7 +79,6 @@ namespace CustomRPC.Properties {
             get { return ((decimal)(this["partySize"])); }
             set { this["partySize"] = value; }
         }
-        
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("0")]
@@ -95,7 +86,6 @@ namespace CustomRPC.Properties {
             get { return ((decimal)(this["partyMax"])); }
             set { this["partyMax"] = value; }
         }
-        
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("0")]
@@ -103,7 +93,6 @@ namespace CustomRPC.Properties {
             get { return ((int)(this["timestamps"])); }
             set { this["timestamps"] = value; }
         }
-        
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("1969-01-01")]
@@ -111,7 +100,6 @@ namespace CustomRPC.Properties {
             get { return ((global::System.DateTime)(this["customTimestamp"])); }
             set { this["customTimestamp"] = value; }
         }
-        
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("False")]
@@ -119,7 +107,6 @@ namespace CustomRPC.Properties {
             get { return ((bool)(this["customTimestampEndEnabled"])); }
             set { this["customTimestampEndEnabled"] = value; }
         }
-        
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("1969-01-01")]
@@ -127,7 +114,6 @@ namespace CustomRPC.Properties {
             get { return ((global::System.DateTime)(this["customTimestampEnd"])); }
             set { this["customTimestampEnd"] = value; }
         }
-        
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("")]
@@ -135,7 +121,6 @@ namespace CustomRPC.Properties {
             get { return ((string)(this["largeKey"])); }
             set { this["largeKey"] = value; }
         }
-        
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("")]
@@ -143,7 +128,6 @@ namespace CustomRPC.Properties {
             get { return ((string)(this["largeText"])); }
             set { this["largeText"] = value; }
         }
-        
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("")]
@@ -151,7 +135,6 @@ namespace CustomRPC.Properties {
             get { return ((string)(this["smallKey"])); }
             set { this["smallKey"] = value; }
         }
-        
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("")]
@@ -159,7 +142,6 @@ namespace CustomRPC.Properties {
             get { return ((string)(this["smallText"])); }
             set { this["smallText"] = value; }
         }
-        
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("")]
@@ -167,7 +149,6 @@ namespace CustomRPC.Properties {
             get { return ((string)(this["button1Text"])); }
             set { this["button1Text"] = value; }
         }
-        
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("")]
@@ -175,7 +156,6 @@ namespace CustomRPC.Properties {
             get { return ((string)(this["button1URL"])); }
             set { this["button1URL"] = value; }
         }
-        
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("")]
@@ -183,7 +163,6 @@ namespace CustomRPC.Properties {
             get { return ((string)(this["button2Text"])); }
             set { this["button2Text"] = value; }
         }
-        
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("")]
@@ -191,7 +170,6 @@ namespace CustomRPC.Properties {
             get { return ((string)(this["button2URL"])); }
             set { this["button2URL"] = value; }
         }
-        
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("False")]
@@ -199,7 +177,6 @@ namespace CustomRPC.Properties {
             get { return ((bool)(this["startMinimized"])); }
             set { this["startMinimized"] = value; }
         }
-        
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("True")]
@@ -207,7 +184,6 @@ namespace CustomRPC.Properties {
             get { return ((bool)(this["runOnStartup"])); }
             set { this["runOnStartup"] = value; }
         }
-        
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("True")]
@@ -215,7 +191,6 @@ namespace CustomRPC.Properties {
             get { return ((bool)(this["firstStart"])); }
             set { this["firstStart"] = value; }
         }
-        
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("True")]
@@ -223,7 +198,6 @@ namespace CustomRPC.Properties {
             get { return ((bool)(this["checkUpdates"])); }
             set { this["checkUpdates"] = value; }
         }
-        
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("")]
@@ -231,7 +205,6 @@ namespace CustomRPC.Properties {
             get { return ((string)(this["ignoreVersion"])); }
             set { this["ignoreVersion"] = value; }
         }
-        
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("auto")]
@@ -239,7 +212,6 @@ namespace CustomRPC.Properties {
             get { return ((string)(this["language"])); }
             set { this["language"] = value; }
         }
-        
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("False")]
@@ -247,7 +219,6 @@ namespace CustomRPC.Properties {
             get { return ((bool)(this["changedLanguage"])); }
             set { this["changedLanguage"] = value; }
         }
-        
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("-1")]
@@ -255,7 +226,6 @@ namespace CustomRPC.Properties {
             get { return ((decimal)(this["pipe"])); }
             set { this["pipe"] = value; }
         }
-        
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("False")]
@@ -263,7 +233,6 @@ namespace CustomRPC.Properties {
             get { return ((bool)(this["wasConnected"])); }
             set { this["wasConnected"] = value; }
         }
-        
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("True")]
@@ -271,7 +240,6 @@ namespace CustomRPC.Properties {
             get { return ((bool)(this["autoconnect"])); }
             set { this["autoconnect"] = value; }
         }
-        
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("False")]
@@ -279,7 +247,6 @@ namespace CustomRPC.Properties {
             get { return ((bool)(this["wasTooltipShown"])); }
             set { this["wasTooltipShown"] = value; }
         }
-        
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("True")]
@@ -287,7 +254,6 @@ namespace CustomRPC.Properties {
             get { return ((bool)(this["analytics"])); }
             set { this["analytics"] = value; }
         }
-        
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("False")]
@@ -295,7 +261,6 @@ namespace CustomRPC.Properties {
             get { return ((bool)(this["analyticsAskedConsent"])); }
             set { this["analyticsAskedConsent"] = value; }
         }
-        
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("True")]
@@ -303,7 +268,6 @@ namespace CustomRPC.Properties {
             get { return ((bool)(this["darkMode"])); }
             set { this["darkMode"] = value; }
         }
-        
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("")]
@@ -311,7 +275,6 @@ namespace CustomRPC.Properties {
             get { return ((string)(this["largeURL"])); }
             set { this["largeURL"] = value; }
         }
-        
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("")]
@@ -319,7 +282,6 @@ namespace CustomRPC.Properties {
             get { return ((string)(this["smallURL"])); }
             set { this["smallURL"] = value; }
         }
-        
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("False")]
@@ -327,7 +289,6 @@ namespace CustomRPC.Properties {
             get { return ((bool)(this["detailsRotateEnabled"])); }
             set { this["detailsRotateEnabled"] = value; }
         }
-        
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("5")]
@@ -335,7 +296,6 @@ namespace CustomRPC.Properties {
             get { return ((int)(this["detailsRotateInterval"])); }
             set { this["detailsRotateInterval"] = value; }
         }
-        
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("1")]
@@ -343,13 +303,68 @@ namespace CustomRPC.Properties {
             get { return ((int)(this["detailsRotateUnit"])); }
             set { this["detailsRotateUnit"] = value; }
         }
-        
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("Learning Spanish\nLearning English\nLearning Russian")]
         public string detailsList {
             get { return ((string)(this["detailsList"])); }
             set { this["detailsList"] = value; }
+        }
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("0")]
+        public int rotateMode {
+            get { return ((int)(this["rotateMode"])); }
+            set { this["rotateMode"] = value; }
+        }
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("True")]
+        public bool rotateDetails {
+            get { return ((bool)(this["rotateDetails"])); }
+            set { this["rotateDetails"] = value; }
+        }
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool rotateState {
+            get { return ((bool)(this["rotateState"])); }
+            set { this["rotateState"] = value; }
+        }
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool rotateButtons {
+            get { return ((bool)(this["rotateButtons"])); }
+            set { this["rotateButtons"] = value; }
+        }
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("False")]
+        public bool presetCycleEnabled {
+            get { return ((bool)(this["presetCycleEnabled"])); }
+            set { this["presetCycleEnabled"] = value; }
+        }
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string presetCycleFolder {
+            get { return ((string)(this["presetCycleFolder"])); }
+            set { this["presetCycleFolder"] = value; }
+        }
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("10")]
+        public int presetCycleInterval {
+            get { return ((int)(this["presetCycleInterval"])); }
+            set { this["presetCycleInterval"] = value; }
+        }
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("1")]
+        public int presetCycleUnit {
+            get { return ((int)(this["presetCycleUnit"])); }
+            set { this["presetCycleUnit"] = value; }
         }
     }
 }
